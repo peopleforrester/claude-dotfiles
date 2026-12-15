@@ -12,12 +12,48 @@ This is the configuration layer that fixes that.**
 [![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey)](#compatibility)
 [![Built with Claude](https://img.shields.io/badge/Built%20with-Claude%20Code-orange)](BUILT_WITH_CLAUDE.md)
 
+[Start Here](#-start-here) •
 [Quick Start](#-quick-start) •
 [Why This Exists](#-why-this-exists) •
 [What's Included](#-whats-included) •
+[Known Differences](#known-differences) •
 [Documentation](#-documentation)
 
 </div>
+
+---
+
+## 🧭 Start Here
+
+1. Read this section, then [Quick Start](#-quick-start) to install.
+2. To work on this repo itself, read [AGENTS.md](./AGENTS.md). `CLAUDE.md` is a
+   symlink to it, so Claude Code and other agents read the same file.
+3. Take the parts you want from the folders below.
+
+| To reuse | Where it lives |
+|----------|----------------|
+| Always-on rules | [`rules/common/`](./rules/common/), plus [`rules/python/`](./rules/python/), [`rules/typescript/`](./rules/typescript/), [`rules/golang/`](./rules/golang/) |
+| Skills (slash commands and pattern libraries) | [`skills/<category>/<name>/SKILL.md`](./skills/) |
+| Hooks | [`hooks/`](./hooks/): `hooks.json`, formatters, validators, notifications |
+| Subagents | [`agents/`](./agents/) |
+| Permission profiles | [`settings/permissions/`](./settings/permissions/) |
+| The global CLAUDE.md layer | [`examples/user-CLAUDE.md`](./examples/user-CLAUDE.md), copied to `~/.claude/CLAUDE.md` |
+| The project CLAUDE.md layer | [`templates/`](./templates/) and [`claude-md/`](./claude-md/) |
+| MCP server configs | [`mcp/`](./mcp/) |
+
+**Which source is current.** The skills, rules and hooks Michael uses every
+day live in `claude-config/` in his private `llm-coding-workflow` repo. That
+is the live source. This repo is a separate, public, generic collection. It
+does not mirror `claude-config/` and is behind it. Where the two disagree about
+how Michael works, `claude-config/` is right.
+
+**Two CLAUDE.md layers.** Use one global file (`~/.claude/CLAUDE.md`) and one
+per project (the repo's own `CLAUDE.md`). Nothing here needs a third layer.
+
+**New repos.** In Michael's setup, a new repo starts from the scaffolding
+templates in his `repo-management` repo. There are three types: code, prose
+and publishing. The `templates/` and `claude-md/` folders here are not those
+templates. They are generic project CLAUDE.md starters for any project.
 
 ---
 
@@ -92,9 +128,9 @@ Claude: *uses your error handling pattern, naming conventions, etc.*
 **30 seconds to a smarter Claude:**
 
 ```bash
-# Clone and install
-git clone https://github.com/peopleforrester/claude-dotfiles.git ~/.claude-dotfiles
-cd ~/.claude-dotfiles
+# Clone wherever you keep your repos, then install
+git clone https://github.com/peopleforrester/claude-dotfiles.git
+cd claude-dotfiles
 ./install.sh
 
 # Copy a template to your project
@@ -104,17 +140,15 @@ cp templates/standard/CLAUDE.md ~/your-project/CLAUDE.md
 # Then start Claude Code - it now knows your project!
 ```
 
+The installer reads its files from the folder it sits in, so it has to be run
+from a clone. Piping it from a URL into a shell does not work.
+
 <details>
 <summary><strong>Other installation methods</strong></summary>
 
-**One-command install (when public):**
-```bash
-curl -fsSL https://raw.githubusercontent.com/peopleforrester/claude-dotfiles/main/install.sh | bash
-```
-
-**Windows (PowerShell):**
+**Windows (PowerShell), from a clone:**
 ```powershell
-irm https://raw.githubusercontent.com/peopleforrester/claude-dotfiles/main/install.ps1 | iex
+.\install.ps1
 ```
 
 **Using Make:**
@@ -192,7 +226,7 @@ Specialized personas you can invoke for focused tasks:
 | Agent | Expertise | Command |
 |-------|-----------|---------|
 | **[planner](./agents/planner.md)** | Implementation planning, risk assessment | `/plan` |
-| **[architect](./agents/architect.md)** | System design, ADRs, trade-offs | `/architect` |
+| **[architect](./agents/architect.md)** | System design, ADRs, trade-offs | — |
 | **[code-reviewer](./agents/code-reviewer.md)** | Quality, security, maintainability review (read-only) | `/code-review` |
 | **[security-reviewer](./agents/security-reviewer.md)** | OWASP vulnerability analysis (read-only) | `/security-review` |
 | **[tdd-guide](./agents/tdd-guide.md)** | Red-green-refactor enforcement | `/tdd` |
@@ -204,6 +238,8 @@ Specialized personas you can invoke for focused tasks:
 | **[python-reviewer](./agents/python-reviewer.md)** | Python code review (read-only) | — |
 | **[go-reviewer](./agents/go-reviewer.md)** | Go code review (read-only) | — |
 | **[go-build-resolver](./agents/go-build-resolver.md)** | Go build error resolution | — |
+| **[spec-interviewer](./agents/spec-interviewer.md)** | Requirements interview before a build (read-only) | — |
+| **[worktree-isolated-example](./agents/worktree-isolated-example.md)** | Example of a subagent in its own git worktree | — |
 
 ### Slash Commands
 
@@ -265,6 +301,27 @@ when to choose which profile.
 
 ---
 
+## Known Differences
+
+Where this repo does not match Michael's own setup, and why:
+
+- **It is behind `claude-config/`.** This repo is not synced from
+  `llm-coding-workflow`'s `claude-config/`. Much of that config is tied to
+  Michael's own accounts, hosts and repos and does not belong in a public repo.
+  Use `claude-config/` for how he works today.
+- **The generic rules are not his rules.** For example,
+  [`rules/common/git-workflow.md`](./rules/common/git-workflow.md) teaches
+  feature branches off `main` for any team. Michael's repos work on `staging`
+  and promote to `main`, as `claude-config/` says.
+- **Installing needs a terminal.** `install.sh`, `make` and the tests run from
+  a shell. Driving work without a terminal, through option cards in a chat,
+  belongs to Michael's build system, not to this repo.
+- **Claude Code reads more than two layers.** The tool also loads `CLAUDE.md`
+  from parent folders and subfolders. This repo uses only the global layer
+  and the project layer.
+
+---
+
 ## 🔧 Development
 
 ```bash
@@ -291,8 +348,7 @@ We welcome contributions! See [CONTRIBUTING.md](./CONTRIBUTING.md).
 ## 🌟 Built with Claude Code
 
 The first release was built in a single Claude Code session on 2026-01-28:
-100 files, 15,552 lines. It has been maintained across many sessions since and
-now stands at 237 files and 34,728 lines.
+100 files, 15,552 lines. It has been maintained across many sessions since.
 
 **[Read the full story →](./BUILT_WITH_CLAUDE.md)**
 

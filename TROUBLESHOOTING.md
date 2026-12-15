@@ -11,12 +11,14 @@ chmod +x install.sh
 ./install.sh
 ```
 
-### Install script not found after curl
+### Install script fails when piped from curl
+
+The installer reads its files from the folder it sits in, so it only runs from
+a clone:
 
 ```bash
-# The script might be in a different location
-ls -la ~/.claude-dotfiles/
-cd ~/.claude-dotfiles && ./install.sh
+git clone https://github.com/peopleforrester/claude-dotfiles.git
+cd claude-dotfiles && ./install.sh
 ```
 
 ### PowerShell execution policy error (Windows)
